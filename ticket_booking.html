@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณค่าเข้าชมสถานที่ท่องเที่ยว</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Sarabun", "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #a8e6cf, #dcedc1, #ffd3b6);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2e7d32;
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 16px;
+            border: 2px solid #c8e6c9;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #43a047;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #43a047;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #2e7d32;
+        }
+
+        .price-info {
+            font-size: 14px;
+            color: #666;
+            background: #f1f8e9;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        #summaryResult {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1b5e20;
+            text-align: center;
+            margin-top: 22px;
+            margin-bottom: 6px;
+        }
+
+        #alertMessage {
+            text-align: center;
+            color: #e65100;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- หัวข้อหน้าเว็บ -->
+        <h2>ระบบคำนวณค่าเข้าชมสถานที่ท่องเที่ยวและตรวจสอบสิทธิ์</h2>
+
+        <div class="price-info">
+            อายุต่ำกว่า 18 ปี : ใบละ 50 บาท<br>
+            อายุ 18 ปีขึ้นไป : ใบละ 100 บาท
+        </div>
+
+        <!-- ช่องรับข้อมูลอายุ -->
+        <label for="visitorAge">อายุผู้เข้าชม (ปี)</label>
+        <input type="number" id="visitorAge" placeholder="กรอกอายุ" min="0">
+
+        <!-- ช่องรับข้อมูลจำนวนบัตร -->
+        <label for="ticketQty">จำนวนบัตรที่ต้องการจอง (ใบ)</label>
+        <input type="number" id="ticketQty" placeholder="กรอกจำนวนบัตร" min="1">
+
+        <!-- ปุ่มคำนวณ -->
+        <button id="btnCalculate">คำนวณค่าบริการ</button>
+
+        <!-- พื้นที่แสดงผลลัพธ์ -->
+        <p id="summaryResult"></p>
+        <p id="alertMessage"></p>
+    </div>
+
+    <script>
+        // ฟังก์ชันคำนวณยอดเงินรวม
+        function calculatePrice(qty, pricePerTicket) {
+            return qty * pricePerTicket;
+        }
+
+        // เข้าถึง Element ต่าง ๆ ด้วย getElementById
+        const btnCalculate = document.getElementById("btnCalculate");
+        const visitorAgeInput = document.getElementById("visitorAge");
+        const ticketQtyInput = document.getElementById("ticketQty");
+        const summaryResult = document.getElementById("summaryResult");
+        const alertMessage = document.getElementById("alertMessage");
+
+        // ผูกเหตุการณ์คลิกปุ่ม
+        btnCalculate.addEventListener("click", function () {
+            // ดึงค่าจากช่องรับข้อมูล
+            const age = Number(visitorAgeInput.value);
+            const qty = Number(ticketQtyInput.value);
+
+            // ตรวจสอบจำนวนบัตร
+            if (qty <= 0) {
+                alert("กรุณาระบุจำนวนบัตรอย่างน้อย 1 ใบ");
+                summaryResult.innerText = "";
+                alertMessage.innerText = "";
+                return;
+            }
+
+            // กำหนดราคาบัตรตามอายุ
+            let pricePerTicket;
+            if (age < 18) {
+                pricePerTicket = 50;
+                alertMessage.innerText = "สิทธิ์: ราคาเด็ก/เยาวชน (ใบละ 50 บาท)";
+            } else {
+                pricePerTicket = 100;
+                alertMessage.innerText = "สิทธิ์: ราคาผู้ใหญ่ (ใบละ 100 บาท)";
+            }
+
+            // เรียกใช้ฟังก์ชันคำนวณยอดรวม
+            const total = calculatePrice(qty, pricePerTicket);
+
+            // แสดงผลลัพธ์
+            summaryResult.innerText = "ยอดชำระทั้งหมด: " + total + " บาท";
+        });
+    </script>
+
+</body>
+</html>
